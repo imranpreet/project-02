@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Booking API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+        .section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #764ba2;
+        }
+        button.small {
+            padding: 8px 12px;
+            font-size: 0.85em;
+            width: auto;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .response {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
+        .response.success {
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+        .response.error {
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+            background: #f8d7da;
+        }
+        .token-display {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            word-break: break-all;
+            font-size: 0.8em;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .appointments-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .appointment-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        .appointment-item h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .appointment-item p {
+            margin: 3px 0;
+            font-size: 0.9em;
+            color: #666;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .status-badge.scheduled {
+            background: #ffc107;
+            color: white;
+        }
+        .status-badge.completed {
+            background: #28a745;
+            color: white;
+        }
+        .status-badge.cancelled {
+            background: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 Appointment Booking API</h1>
+            <p>Test all endpoints with JWT authentication</p>
+        </header>
+
+        <div class="content">
+            <!-- Register Section -->
+            <div class="section">
+                <h2>1️⃣ Register User</h2>
+                <input type="text" id="regName" placeholder="Full Name" value="Alice">
+                <input type="email" id="regEmail" placeholder="Email" value="alice@example.com">
+                <input type="password" id="regPassword" placeholder="Password" value="secret123">
+                <button onclick="register()">Register</button>
+                <div id="regResponse" class="response"></div>
+            </div>
+
+            <!-- Login Section -->
+            <div class="section">
+                <h2>2️⃣ Login User</h2>
+                <input type="email" id="loginEmail" placeholder="Email" value="alice@example.com">
+                <input type="password" id="loginPassword" placeholder="Password" value="secret123">
+                <button onclick="login()">Login</button>
+                <div id="token-display" class="token-display" style="display:none;">
+                    <strong>Token:</strong> <span id="tokenValue"></span>
+                </div>
+                <div id="loginResponse" class="response"></div>
+            </div>
+
+            <!-- Create Appointment Section -->
+            <div class="section">
+                <h2>3️⃣ Create Appointment</h2>
+                <input type="text" id="apptTitle" placeholder="Title" value="Team Meeting">
+                <textarea id="apptDesc" placeholder="Description" style="height: 60px;">Discuss roadmap</textarea>
+                <input type="datetime-local" id="apptDate" value="2026-05-20T14:00">
+                <input type="number" id="apptDuration" placeholder="Duration (minutes)" value="60" style="width: 48%; display: inline-block;">
+                <button onclick="createAppointment()" style="width: 50%; margin-left: 2%;">Create</button>
+                <div id="createResponse" class="response"></div>
+            </div>
+
+            <!-- List Appointments Section -->
+            <div class="section">
+                <h2>4️⃣ Your Appointments</h2>
+                <button onclick="listAppointments()">Refresh List</button>
+                <div id="appointmentsList" class="appointments-list"></div>
+                <div id="listResponse" class="response" style="display:none;"></div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section full-width">
+                <h2>⚡ Quick Actions</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                    <button class="small" onclick="testFullFlow()">🚀 Test Full Flow</button>
+                    <button class="small" onclick="clearResponses()">🗑️ Clear All</button>
+                    <button class="small" onclick="copyToken()">📋 Copy Token</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:5000';
+        let token = localStorage.getItem('token') || '';
+
+        // Load token from localStorage if exists
+        window.onload = () => {
+            if (token) {
+                document.getElementById('token-display').style.display = 'block';
+                document.getElementById('tokenValue').textContent = token.substring(0, 50) + '...';
+            }
+        };
+
+        async function register() {
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await response.json();
+                if (data.token) {
+                    token = data.token;
+                    localStorage.setItem('token', token);
+                    document.getElementById('token-display').style.display = 'block';
+                    document.getElementById('tokenValue').textContent = token.substring(0, 50) + '...';
+                }
+                displayResponse('regResponse', data, response.ok);
+            } catch (error) {
+                displayResponse('regResponse', { error: error.message }, false);
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (data.token) {
+                    token = data.token;
+                    localStorage.setItem('token', token);
+                    document.getElementById('token-display').style.display = 'block';
+                    document.getElementById('tokenValue').textContent = token.substring(0, 50) + '...';
+                }
+                displayResponse('loginResponse', data, response.ok);
+            } catch (error) {
+                displayResponse('loginResponse', { error: error.message }, false);
+            }
+        }
+
+        async function createAppointment() {
+            if (!token) {
+                alert('Please login first!');
+                return;
+            }
+            const title = document.getElementById('apptTitle').value;
+            const description = document.getElementById('apptDesc').value;
+            const dateStr = document.getElementById('apptDate').value;
+            const duration = parseInt(document.getElementById('apptDuration').value);
+            const date = new Date(dateStr).toISOString();
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/appointments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ title, description, date, durationMinutes: duration })
+                });
+                const data = await response.json();
+                displayResponse('createResponse', data, response.ok);
+                if (response.ok) {
+                    setTimeout(listAppointments, 500);
+                }
+            } catch (error) {
+                displayResponse('createResponse', { error: error.message }, false);
+            }
+        }
+
+        async function listAppointments() {
+            if (!token) {
+                alert('Please login first!');
+                return;
+            }
+            try {
+                const response = await fetch(`${BASE_URL}/api/appointments`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const listDiv = document.getElementById('appointmentsList');
+                listDiv.innerHTML = '';
+                
+                if (Array.isArray(data) && data.length > 0) {
+                    data.forEach(appt => {
+                        const statusClass = appt.status || 'scheduled';
+                        const apptDiv = document.createElement('div');
+                        apptDiv.className = 'appointment-item';
+                        apptDiv.innerHTML = `
+                            <h4>${appt.title}</h4>
+                            <p><strong>Description:</strong> ${appt.description || 'N/A'}</p>
+                            <p><strong>Date:</strong> ${new Date(appt.date).toLocaleString()}</p>
+                            <p><strong>Duration:</strong> ${appt.durationMinutes} minutes</p>
+                            <p><strong>Status:</strong> <span class="status-badge ${statusClass}">${appt.status}</span></p>
+                            <p><strong>ID:</strong> ${appt._id}</p>
+                        `;
+                        listDiv.appendChild(apptDiv);
+                    });
+                } else {
+                    listDiv.innerHTML = '<p style="text-align: center; color: #999;">No appointments yet. Create one!</p>';
+                }
+                
+                if (!Array.isArray(data)) {
+                    displayResponse('listResponse', data, false);
+                    document.getElementById('listResponse').style.display = 'block';
+                }
+            } catch (error) {
+                displayResponse('listResponse', { error: error.message }, false);
+                document.getElementById('listResponse').style.display = 'block';
+            }
+        }
+
+        function displayResponse(elementId, data, isSuccess) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(data, null, 2);
+            element.className = 'response ' + (isSuccess ? 'success' : 'error');
+            element.style.display = 'block';
+        }
+
+        function clearResponses() {
+            ['regResponse', 'loginResponse', 'createResponse', 'listResponse'].forEach(id => {
+                document.getElementById(id).innerHTML = '';
+                document.getElementById(id).style.display = 'none';
+            });
+        }
+
+        async function testFullFlow() {
+            alert('Testing full flow: Register → Login → Create Appointment → List');
+            await register();
+            await new Promise(r => setTimeout(r, 1000));
+            await login();
+            await new Promise(r => setTimeout(r, 1000));
+            await createAppointment();
+            await new Promise(r => setTimeout(r, 1000));
+            await listAppointments();
+        }
+
+        function copyToken() {
+            if (token) {
+                navigator.clipboard.writeText(token);
+                alert('Token copied to clipboard!');
+            } else {
+                alert('No token available. Please login first!');
+            }
+        }
+    </script>
+</body>
+</html>
